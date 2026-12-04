@@ -421,6 +421,20 @@
     .form-row{grid-template-columns:1fr;}
     .hero-stats{gap:22px;}
   }
+
+  /* ─── POPUP FLYER ─── */
+  .flyer-popup { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(26,26,46,0.72); backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s; }
+  .flyer-popup.open { display: flex; }
+  .flyer-popup.visible { opacity: 1; }
+  .flyer-box { position: relative; max-width: 100%; max-height: 90vh; background: var(--white); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0,0,0,0.35); overflow: hidden; transform: scale(0.94); transition: transform 0.3s; display: flex; flex-direction: column; }
+  .flyer-popup.visible .flyer-box { transform: scale(1); }
+  .flyer-box img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(90vh - 64px); margin: 0 auto; }
+  .flyer-close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.95); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .flyer-close:hover { background: var(--red); color: var(--white); }
+  .flyer-actions { display: flex; gap: 10px; justify-content: center; padding: 12px; background: var(--white); }
+  .flyer-btn { font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 700; padding: 10px 22px; border-radius: 999px; border: none; cursor: pointer; text-decoration: none; }
+  .flyer-btn.primary { background: var(--red); color: var(--white); }
+  .flyer-btn.ghost { background: var(--gray-light); color: var(--text); }
 </style>
 </head>
 <body>
@@ -773,6 +787,54 @@ function toggleMenu() {
   }
 }
 document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => { if(menuOpen) toggleMenu(); }));
+</script>
+
+<!-- ═══ POPUP FLYER ═══
+     Para cambiar el flyer: reemplazá el archivo flyer.jpg (mismo nombre).
+     Para desactivarlo: cambiá FLYER_ACTIVO a false en el script de abajo. -->
+<div class="flyer-popup" id="flyerPopup" role="dialog" aria-modal="true" aria-label="Aviso del colegio">
+  <div class="flyer-box">
+    <button class="flyer-close" id="flyerClose" aria-label="Cerrar">&times;</button>
+    <img id="flyerImg" alt="Flyer del Colegio Vélez Sarsfield">
+    <div class="flyer-actions">
+      <a class="flyer-btn primary" href="#propuesta" id="flyerCta">Conocé nuestra propuesta</a>
+      <button class="flyer-btn ghost" id="flyerCerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const FLYER_ACTIVO = true;        // false = no se muestra
+  const FLYER_IMAGEN = 'flyer.jpg'; // nombre del archivo del flyer
+  const UNA_VEZ_POR_VISITA = true;  // true = no vuelve a aparecer al navegar por el sitio
+
+  if (!FLYER_ACTIVO) return;
+  try { if (UNA_VEZ_POR_VISITA && sessionStorage.getItem('flyerVisto')) return; } catch (e) {}
+
+  const pop = document.getElementById('flyerPopup');
+  const img = document.getElementById('flyerImg');
+  function cerrar() {
+    pop.classList.remove('visible');
+    setTimeout(() => pop.classList.remove('open'), 300);
+    document.body.style.overflow = '';
+    try { sessionStorage.setItem('flyerVisto', '1'); } catch (e) {}
+  }
+  img.onload = function () {
+    setTimeout(() => {
+      pop.classList.add('open');
+      requestAnimationFrame(() => pop.classList.add('visible'));
+      document.body.style.overflow = 'hidden';
+    }, 600);
+  };
+  // si la imagen no existe, el popup simplemente no aparece
+  img.src = FLYER_IMAGEN;
+
+  document.getElementById('flyerClose').onclick = cerrar;
+  document.getElementById('flyerCerrar').onclick = cerrar;
+  document.getElementById('flyerCta').onclick = cerrar;
+  pop.addEventListener('click', e => { if (e.target === pop) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('open')) cerrar(); });
+})();
 </script>
 </body>
 </html>
